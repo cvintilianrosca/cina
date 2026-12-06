@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cina de azi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0e0806; color: #f5efe6; font-family: Inter, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .app { position: relative; height: 100dvh; max-width: 430px; margin: 0 auto; overflow: hidden; transition: background 1.4s ease; background: radial-gradient(120% 80% at 50% 0%, #3a1a10 0%, #1c0b08 55%, #0e0806 100%); }
+  .app.red { background: radial-gradient(120% 80% at 50% 0%, #7a1210 0%, #3a0a0a 55%, #0e0606 100%); }
+  .app.gold { background: radial-gradient(120% 80% at 50% 0%, #3a2a0b 0%, #1a1205 55%, #0b0803 100%); }
+  .app.warm { background: radial-gradient(120% 80% at 50% 100%, #5a2a12 0%, #2a120a 50%, #0e0806 100%); }
+
+  .act { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: max(22px, env(safe-area-inset-top)) 20px 40px; opacity: 0; transform: translateY(24px) scale(.98); pointer-events: none; transition: opacity .7s ease, transform .7s ease; z-index: 3; scrollbar-width: none; }
+  .act::-webkit-scrollbar { display: none; }
+  .act.on { opacity: 1; transform: none; pointer-events: auto; }
+  .lbl { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #e8c874; opacity: .9; margin-bottom: 10px; }
+  h1, h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; margin: 0; line-height: 1.1; }
+  h1 { font-size: 34px; }
+  h2 { font-size: 26px; }
+  .lead { font-size: 16px; line-height: 1.55; color: #efe7da; margin: 14px 0; }
+  .lead i { color: #e8c874; font-style: italic; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 16px; padding: 16px 18px; font: 600 16px Inter, sans-serif; cursor: pointer; color: #1a1205; background: linear-gradient(135deg, #f3d98a, #e0b24c 55%, #c9962e); box-shadow: 0 10px 30px rgba(224,178,76,.35), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .15s ease, box-shadow .2s ease, opacity .3s; margin-top: 18px; position: relative; overflow: hidden; text-decoration: none; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.ghost { background: rgba(255,255,255,.08); color: #f5efe6; box-shadow: none; border: 1px solid rgba(255,255,255,.14); }
+  .btn.pulse { animation: pulse 1.8s ease-in-out infinite; }
+  .btn::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: sheen 3s ease-in-out infinite; }
+  @keyframes sheen { 0%, 60% { left: -80%; } 100% { left: 130%; } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 10px 30px rgba(224,178,76,.35); } 50% { box-shadow: 0 10px 44px rgba(224,178,76,.75); transform: translateY(-1px); } }
+  .fade { opacity: 0; transition: opacity .8s ease; }
+  .fade.in { opacity: 1; }
+
+  /* Ieri */
+  .title span { display: inline-block; opacity: 0; animation: letter .6s ease both; }
+  @keyframes letter { from { opacity: 0; transform: translateY(14px) rotate(-6deg); } to { opacity: 1; transform: none; } }
+  .lego { position: relative; margin: 18px auto 6px; width: 100%; max-width: 320px; }
+  .grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+  .brick { aspect-ratio: 1; border-radius: 2px; opacity: 0; transform: translateY(-40px) scale(.6); }
+  .brick.r { background: radial-gradient(circle at 50% 42%, #ff5a4a 0 28%, #d61f16 32%, #b0140e 100%); box-shadow: inset 0 -2px 0 rgba(0,0,0,.35); }
+  .brick.k { background: radial-gradient(circle at 50% 42%, #444 0 28%, #1a1a1a 32%, #0a0a0a 100%); }
+  .brick.w { background: radial-gradient(circle at 50% 42%, #cfefff 0 28%, #8ac8ee 32%, #5aa2cc 100%); }
+  .brick.on { animation: drop .5s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-40px) scale(.6); } to { opacity: 1; transform: none; } }
+  .lego.vroom .grid { animation: vroom .9s ease-in-out; }
+  @keyframes vroom { 0% { transform: translateX(0); } 30% { transform: translateX(-10px) rotate(-1deg); } 100% { transform: translateX(110%) rotate(1deg); } }
+  .counter { text-align: center; margin-top: 10px; font-family: "Playfair Display", serif; color: #ffb4a8; font-size: 15px; }
+  .counter b { font-size: 30px; color: #ff6b5c; display: block; letter-spacing: 1px; text-shadow: 0 0 20px rgba(255,90,74,.5); }
+  .steps { margin-top: 16px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); margin-bottom: 8px; opacity: 0; transform: translateX(30px); transition: opacity .6s ease, transform .6s ease; }
+  .step.in { opacity: 1; transform: none; }
+  .step .e { font-size: 26px; line-height: 1; margin-top: 2px; }
+  .step b { display: block; font-size: 15px; }
+  .step small { display: block; color: #d9c9b4; font-size: 12.5px; margin-top: 3px; line-height: 1.4; }
+  .step.gold { background: rgba(232,200,116,.14); border-color: rgba(232,200,116,.5); }
+
+  /* Azi */
+  .clock { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(0,0,0,.3); border: 1px solid rgba(232,200,116,.3); margin: 14px 0; }
+  .clock .ph { font-size: 28px; animation: ring 2.4s ease-in-out infinite; transform-origin: 50% 20%; }
+  @keyframes ring { 0%,70%,100% { transform: rotate(0); } 75% { transform: rotate(-14deg); } 80% { transform: rotate(12deg); } 85% { transform: rotate(-10deg); } 90% { transform: rotate(8deg); } }
+  .clock small { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #c9a86a; }
+  .clock b { font-family: "Playfair Display", serif; font-size: 22px; color: #f3d98a; font-variant-numeric: tabular-nums; }
+  .opt { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); margin-bottom: 8px; cursor: pointer; transition: all .25s ease; animation: slidein .5s ease both; }
+  .opt:nth-child(2) { animation-delay: .1s; } .opt:nth-child(3) { animation-delay: .2s; }
+  @keyframes slidein { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+  .opt.on { background: rgba(232,200,116,.16); border-color: #e8c874; transform: scale(1.02); }
+  .opt .e { font-size: 26px; }
+  .opt .n { flex: 1; }
+  .opt .n b { display: block; font-size: 15px; }
+  .opt .n small { display: block; color: #cdbfa6; font-size: 12px; margin-top: 3px; line-height: 1.35; }
+  .inp { width: 100%; margin-top: 4px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #f5efe6; border-radius: 14px; padding: 12px 14px; font: 500 14px Inter, sans-serif; outline: none; }
+  .inp:focus { border-color: #e8c874; }
+  .inp::placeholder { color: #9a8c76; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .chip { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #f5efe6; border-radius: 999px; padding: 9px 14px; font: 500 13.5px Inter, sans-serif; cursor: pointer; transition: all .2s ease; }
+  .chip.on { background: #e8c874; color: #1a1205; border-color: #e8c874; transform: scale(1.04); }
+  .sub { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #c9a86a; margin: 16px 0 8px; }
+  .no { width: 100%; border: 0; border-radius: 16px; padding: 14px; margin-top: 10px; font: 500 15px Inter, sans-serif; background: rgba(255,255,255,.08); color: #d8cdb8; cursor: pointer; transition: left .25s ease, top .25s ease; }
+  .no.shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .nohint { text-align: center; font-size: 12.5px; color: #b8a98f; min-height: 18px; margin-top: 10px; }
+
+  /* Final */
+  .bis { text-align: center; font-family: "Playfair Display", serif; font-size: 44px; color: #e8c874; margin: 10px 0 0; animation: bis 1.2s ease both; text-shadow: 0 0 30px rgba(232,200,116,.6); }
+  @keyframes bis { 0% { transform: scale(.3) rotate(-8deg); opacity: 0; } 60% { transform: scale(1.15) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+  .ticket { margin-top: 18px; border-radius: 20px; overflow: hidden; background: #fbf6ea; color: #1a1205; box-shadow: 0 30px 60px rgba(0,0,0,.5); animation: tick .8s ease .4s both; }
+  @keyframes tick { from { transform: translateY(40px) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ticket .hd { background: linear-gradient(135deg, #3b2a1e, #7a4a2a); color: #fff; padding: 16px; }
+  .ticket .hd small { display: block; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; opacity: .8; }
+  .ticket .hd b { font-family: "Playfair Display", serif; font-size: 20px; }
+  .ticket .bd { padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; font-size: 14px; border-bottom: 2px dashed #d8cbb0; }
+  .ticket .bd small { display: block; color: #8a7a60; font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; }
+  .ticket .bc { padding: 12px 16px; display: flex; gap: 2px; align-items: flex-end; height: 48px; position: relative; overflow: hidden; }
+  .ticket .bc i { display: block; background: #1a1205; height: 100%; }
+  .ticket .bc::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; animation: scan 2.2s ease-in-out infinite; }
+  @keyframes scan { 0%,100% { top: 10px; } 50% { top: 40px; } }
+  .final { text-align: center; font-size: 15px; line-height: 1.6; color: #efe7da; margin-top: 18px; }
+  .final b { color: #e8c874; }
+  .float { position: absolute; font-size: 22px; pointer-events: none; z-index: 30; animation: fl 3.4s ease-out forwards; }
+  @keyframes fl { 0% { opacity: 0; transform: translateY(0) rotate(var(--r)); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-260px) rotate(var(--r)); } }
+  .candle { position: absolute; bottom: -8px; font-size: 42px; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 18px rgba(255,170,60,.7)); animation: flick 1.6s ease-in-out infinite; }
+  @keyframes flick { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(255,170,60,.6)); } 50% { transform: scale(1.04); filter: drop-shadow(0 0 28px rgba(255,190,80,.9)); } }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="app warm" id="app">
+  <span class="candle" style="left:14px">🕯️</span>
+  <span class="candle" style="right:14px;animation-delay:.7s">🕯️</span>
+
+  <section class="act on" id="a1">
+    <div class="lbl">Ieri · 5 decembrie</div>
+    <h1 class="title">Una dintre cele mai frumoase zile. Ever.</h1>
+    <p class="lead">Chiar dacă șoferul știe să facă doar <i>giratorii</i> în sabotorul ăla.</p>
+
+    <div class="lego" id="lego"><div class="grid" id="grid"></div></div>
+    <div class="counter">piese<b id="cnt">0</b></div>
+
+    <div class="steps">
+      <div class="step"><span class="e">🏎️</span><div><b>Domnișoara a venit cu un Ferrari.</b><small>Roșu. FXX K. Omul care conduce sabotorul a primit o mașină de curse. Încă nu și-a revenit.</small></div></div>
+      <div class="step"><span class="e">🎲</span><div><b>Ne-am jucat un joculeț.</b><small>Nu se mai știe exact cine a câștigat. Șoferul susține că el. Domnișoara știe adevărul.</small></div></div>
+      <div class="step"><span class="e">🔄</span><div><b>Giratorii. Multe.</b><small>Toate perfecte, susține șoferul. Pasagera a fost cea mai bună companie din București.</small></div></div>
+      <div class="step gold"><span class="e">✨</span><div><b>Ea e fenomenală.</b><small>Asta nu e o părere. E o constatare.</small></div></div>
+    </div>
+    <button class="btn fade" id="to2">Și azi? →</button>
+  </section>
+
+  <section class="act" id="a2">
+    <div class="lbl">Azi · 6 decembrie</div>
+    <h2>Șoferul o invită la cină. În seara asta.</h2>
+    <p class="lead">Rezervarea nu e făcută încă. Șoferul așteaptă ora <i>12:00</i> să sune. Nici locul nu e bătut în cuie, așa că domnișoara alege.</p>
+    <div class="clock"><span class="ph">📞</span><div><small id="clbl">Șoferul sună în</small><b id="cd">--:--:--</b></div></div>
+
+    <div class="sub">Unde?</div>
+    <div id="opts">
+      <div class="opt" data-k="Ave Forchetta"><span class="e">🍝</span><div class="n"><b>Ave Forchetta</b><small>italienesc, neo-bistro. Str. Matei Millo 5, lângă Cișmigiu</small></div></div>
+      <div class="opt" data-k="Bocca Lupo"><span class="e">🍷</span><div class="n"><b>Bocca Lupo</b><small>italienesc, cald. Str. Dr. Lister 1, lângă Opera Română</small></div></div>
+      <div class="opt" data-k="Surpriza șoferului"><span class="e">🎁</span><div class="n"><b>Surpriza șoferului</b><small>șoferul mai caută. Riscant, dar cu giratorii incluse</small></div></div>
+    </div>
+    <input class="inp" id="sug" placeholder="Sau o idee de-a domnișoarei..." maxlength="80">
+
+    <div class="sub">La ce oră?</div>
+    <div class="chips" id="hours">
+      <button class="chip" data-h="19:00">19:00</button>
+      <button class="chip on" data-h="19:30">19:30</button>
+      <button class="chip" data-h="20:00">20:00</button>
+      <button class="chip" data-h="20:30">20:30</button>
+    </div>
+
+    <button class="btn pulse" id="yes" disabled>Da, vin la cină 🍝</button>
+    <button class="no" id="no">Nu</button>
+    <div class="nohint" id="nohint"></div>
+  </section>
+
+  <section class="act" id="a3">
+    <div class="bis">Ne vedem!</div>
+    <div class="ticket">
+      <div class="hd"><small>Rezervare în curs</small><b id="tplace">—</b></div>
+      <div class="bd">
+        <div><small>Când</small><span>azi, 6 decembrie</span></div>
+        <div><small>Ora</small><span id="thour">—</span></div>
+        <div><small>Rezervă</small><span>șoferul, la 12:00</span></div>
+        <div><small>Transport</small><span>sabotorul, cu giratorii</span></div>
+      </div>
+      <div class="bc" id="bc"></div>
+    </div>
+    <p class="final">Șoferul sună la 12:00 și confirmă. Până atunci, domnișoara nu trebuie să facă nimic. Doar să fie <b>fenomenală</b>, ca de obicei. 🫶</p>
+    <p class="final" style="margin-top:26px">Iar săptămâna viitoare urmează <b>teatrul</b>. Dar asta e altă invitație.</p>
+    <a class="btn ghost" href="https://cvintilianrosca.github.io/teatru/">Vezi invitația la teatru 🎭</a>
+  </section>
+</div>
+
+<script>
+  const LOG_URL = "https://ntfy.sh/sofer-vai-vai-9725e84065ea";
+  function log(title, msg) {
+    fetch(LOG_URL, { method: "POST", keepalive: true, headers: { "Title": "Cina: " + title, "Tags": "spaghetti,fork_and_knife" }, body: msg || title }).catch(() => {});
+  }
+  log("a deschis pagina");
+  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const app = document.getElementById("app");
+
+  /* particule */
+  const cv = document.getElementById("fx"), cx = cv.getContext("2d");
+  let W, H, parts = [];
+  function resize() { W = innerWidth; H = innerHeight; const d = devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  addEventListener("resize", resize); resize();
+  const spawn = () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(.5, 1.8), vy: rnd(-.5, -.15), vx: rnd(-.15, .15), o: rnd(.2, .9), p: rnd(0, 6.3) });
+  for (let i = 0; i < 70; i++) parts.push(spawn());
+  function confetti() {
+    const cols = ["#f3d98a", "#e0b24c", "#d61f16", "#fff", "#ff8fa3"];
+    for (let i = 0; i < 220; i++) parts.push({ c: 1, x: W / 2, y: H * .35, vx: rnd(-7, 7), vy: rnd(-12, -3), g: .25, w: rnd(5, 10), h: rnd(8, 16), a: rnd(0, 6.3), va: rnd(-.2, .2), col: cols[i % cols.length], life: rnd(140, 220) });
+  }
+  function firework(x, y) {
+    const cols = ["#f3d98a", "#ffd369", "#ff8fa3", "#ff5a4a", "#fff"]; const col = cols[Math.floor(rnd(0, cols.length))];
+    for (let i = 0; i < 46; i++) { const a = rnd(0, 6.3), sp = rnd(2, 7); parts.push({ c: 1, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .08, w: 3, h: 3, a: 0, va: 0, col, life: rnd(50, 90) }); }
+  }
+  function frame() {
+    cx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      if (p.c) {
+        p.vy += p.g; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life--;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.col; cx.globalAlpha = Math.min(1, p.life / 40); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+        if (p.life <= 0 || p.y > H + 30) parts.splice(i, 1);
+        continue;
+      }
+      p.p += .02; p.x += p.vx + Math.sin(p.p) * .1; p.y += p.vy;
+      if (p.y < -5 || p.x > W + 5 || p.x < -5) Object.assign(p, spawn(), { y: H + 4 });
+      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3);
+      cx.fillStyle = `rgba(255,190,110,${p.o * (0.6 + 0.4 * Math.sin(p.p * 3))})`; cx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+  function floatAt(emoji, x, y) {
+    const e = document.createElement("span"); e.className = "float"; e.textContent = emoji;
+    e.style.left = x + "px"; e.style.top = y + "px"; e.style.setProperty("--r", rnd(-30, 30) + "deg");
+    app.appendChild(e); setTimeout(() => e.remove(), 3500);
+  }
+  function burst(emoji, el, n) {
+    const r = el.getBoundingClientRect(), a = app.getBoundingClientRect();
+    for (let i = 0; i < (n || 6); i++) setTimeout(() => floatAt(emoji, r.left - a.left + rnd(0, r.width), r.top - a.top + rnd(0, r.height)), i * 70);
+  }
+
+  /* titlu literă cu literă */
+  const h1 = document.querySelector(".title");
+  let li = 0;
+  h1.innerHTML = h1.textContent.split(" ").map(w => `<span style="white-space:nowrap">${[...w].map(c => `<span style="animation-delay:${(.2 + (li++) * .035).toFixed(2)}s">${c}</span>`).join("")}</span>`).join(" ");
+
+  /* Ferrari din LEGO */
+  const CAR = [
+    ".....RRRRRR.....",
+    "....RRRRRRRRR...",
+    "..RRRRWWWRRRRRR.",
+    "RRRRRRRRRRRRRRRR",
+    "RRRRRRRRRRRRRRRR",
+    ".KKK.RRRRRR.KKK.",
+    ".KKK........KKK."
+  ];
+  const grid = document.getElementById("grid"), bricks = [];
+  CAR.forEach(row => [...row].forEach(ch => {
+    const b = document.createElement("div"); b.className = "brick" + (ch === "." ? "" : " " + ch.toLowerCase());
+    grid.appendChild(b); if (ch !== ".") bricks.push(b);
+  }));
+  bricks.sort(() => Math.random() - .5);
+  const cnt = document.getElementById("cnt"), steps = [...document.querySelectorAll(".step")];
+  setTimeout(() => {
+    bricks.forEach((b, i) => setTimeout(() => { b.classList.add("on"); if (i % 9 === 0) buzz(8); }, i * 38));
+    const dur = bricks.length * 38 + 300, t0 = performance.now();
+    (function tick(now) {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      cnt.textContent = Math.round(897 * e);
+      if (k < 1) requestAnimationFrame(tick);
+      else { steps.forEach((s, i) => setTimeout(() => { s.classList.add("in"); if (i === 3) { burst("✨", s, 10); document.getElementById("to2").classList.add("in"); } }, 300 + i * 420)); }
+    })(t0);
+  }, 1200);
+  document.getElementById("lego").addEventListener("click", function () {
+    this.classList.remove("vroom"); void this.offsetWidth; this.classList.add("vroom"); buzz([20, 30, 60]);
+    burst("💨", this, 5);
+  });
+
+  /* navigație */
+  function go(id, bg) {
+    document.querySelectorAll(".act").forEach(a => a.classList.remove("on"));
+    const a = document.getElementById(id); a.scrollTop = 0; a.classList.add("on");
+    app.className = "app " + bg;
+  }
+  document.getElementById("to2").addEventListener("click", () => {
+    go("a2", "red"); buzz(20); log("a ajuns la invitație");
+    document.getElementById("lego").classList.add("vroom");
+  });
+
+  /* ceas până la 12:00 */
+  const cd = document.getElementById("cd"), clbl = document.getElementById("clbl");
+  function clock() {
+    const n = new Date(), t = new Date(); t.setHours(12, 0, 0, 0);
+    let d = Math.floor((t - n) / 1000);
+    if (d <= 0) { clbl.textContent = "Ora 12 a trecut"; cd.textContent = "Șoferul e la telefon 📞"; return; }
+    const p = x => String(x).padStart(2, "0");
+    cd.textContent = p(Math.floor(d / 3600)) + ":" + p(Math.floor(d % 3600 / 60)) + ":" + p(d % 60);
+    setTimeout(clock, 1000);
+  }
+  clock();
+
+  /* alegeri */
+  let place = null, hour = "19:30";
+  const yes = document.getElementById("yes");
+  document.querySelectorAll(".opt").forEach(o => o.addEventListener("click", () => {
+    document.querySelectorAll(".opt").forEach(x => x.classList.remove("on"));
+    o.classList.add("on"); place = o.dataset.k; yes.disabled = false; buzz(15);
+    burst(o.querySelector(".e").textContent, o, 5); log("a ales locul", place);
+  }));
+  document.querySelectorAll("#hours .chip").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("#hours .chip").forEach(x => x.classList.remove("on"));
+    c.classList.add("on"); hour = c.dataset.h; buzz(10);
+  }));
+  const sug = document.getElementById("sug");
+  sug.addEventListener("change", () => { if (sug.value.trim()) log("a scris o sugestie", sug.value.trim()); });
+
+  /* Nu */
+  const no = document.getElementById("no"), nohint = document.getElementById("nohint");
+  const texts = ["Nu", "Ești sigură?", "Chiar sigură?", "Mai gândește-te!", "E vorba de paste!", "Te rog frumos?", "Apasă pe auriu și gata!"];
+  const hints = ["", "Hmm...", "Butonul ăsta pare cam timid.", "Nu prea vrea să fie apăsat.", "Celălalt e mult mai simpatic.", "Serios, încearcă pe auriu.", "🙏"];
+  let n = 0;
+  no.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") dodge(); });
+  no.addEventListener("click", dodge);
+  function dodge() {
+    n++; buzz([30, 40, 30]); log("a apăsat Nu", "a " + n + "-a oară");
+    no.textContent = texts[Math.min(n, texts.length - 1)]; nohint.textContent = hints[Math.min(n, hints.length - 1)];
+    document.body.appendChild(no);
+    no.style.position = "fixed"; no.style.zIndex = "40"; no.style.width = "auto"; no.style.padding = "13px 22px";
+    const w = no.offsetWidth, h = no.offsetHeight;
+    no.style.left = Math.random() * (innerWidth - w - 20) + 10 + "px"; no.style.top = Math.random() * (innerHeight - h - 20) + 10 + "px";
+    no.classList.remove("shake"); void no.offsetWidth; no.classList.add("shake");
+  }
+
+  /* Da */
+  const bc = document.getElementById("bc"); for (let i = 0; i < 60; i++) { const b = document.createElement("i"); b.style.width = (Math.random() * 3 + 1) + "px"; bc.appendChild(b); }
+  yes.addEventListener("click", () => {
+    buzz([40, 60, 80]); no.style.display = "none";
+    const s = sug.value.trim();
+    log("A SPUS DA", place + " · " + hour + (s ? " · sugestie: " + s : ""));
+    document.getElementById("tplace").textContent = "🍝 " + place;
+    document.getElementById("thour").textContent = hour;
+    go("a3", "gold"); confetti(); setTimeout(confetti, 600);
+    for (let i = 0; i < 10; i++) setTimeout(() => firework(rnd(40, W - 40), rnd(80, H * .5)), 400 + i * 260);
+    for (let i = 0; i < 30; i++) setTimeout(() => floatAt(["🍝", "🍷", "🏎️", "✨"][i % 4], rnd(10, 400), H - 60), 200 + i * 110);
+  });
+</script>
+</body>
+</html>
