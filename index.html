@@ -177,10 +177,10 @@
 
     <div class="sub">La ce oră?</div>
     <div class="chips" id="hours">
-      <button class="chip" data-h="16:00">16:00</button>
-      <button class="chip" data-h="17:00">17:00</button>
-      <button class="chip on" data-h="18:00">18:00</button>
-      <button class="chip" data-h="19:00">19:00</button>
+      <button class="chip" data-h="18:30">18:30</button>
+      <button class="chip on" data-h="19:00">19:00</button>
+      <button class="chip" data-h="19:30">19:30</button>
+      <button class="chip" data-h="20:00">20:00</button>
     </div>
 
     <button class="btn pulse" id="yes">Da, vin la cină 🎄</button>
@@ -341,7 +341,7 @@
   clock();
 
   /* alegeri */
-  let place = null, hour = "18:00";
+  let place = null, hour = "19:00";
   const yes = document.getElementById("yes");
   document.querySelectorAll(".opt").forEach(o => o.addEventListener("click", () => {
     document.querySelectorAll(".opt").forEach(x => x.classList.remove("on"));
