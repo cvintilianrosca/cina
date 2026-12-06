@@ -136,11 +136,10 @@
     <div class="clock"><span class="ph">📞</span><div><small id="clbl">Șoferul sună în</small><b id="cd">--:--:--</b></div></div>
 
     <div class="sub">Unde?</div>
-    <p class="lead" style="margin:0 0 10px;font-size:14.5px">Șoferul sună la toate locurile unde ar vrea să o ducă. Domnișoara bifează doar preferata.</p>
+    <p class="lead" style="margin:0 0 10px;font-size:14.5px">La astea se gândește șoferul. Dacă domnișoara vrea în altă parte, scrie mai jos și șoferul sună acolo.</p>
     <div id="opts">
       <div class="opt" data-k="Ave Forchetta"><span class="e">🍝</span><div class="n"><b>Ave Forchetta</b><small>italienesc, neo-bistro. Str. Matei Millo 5, lângă Cișmigiu</small></div></div>
       <div class="opt" data-k="Bocca Lupo"><span class="e">🍷</span><div class="n"><b>Bocca Lupo</b><small>italienesc, cald. Str. Dr. Lister 1, lângă Opera Română</small></div></div>
-      <div class="opt" data-k="Oricare, primul cu masă liberă"><span class="e">🎁</span><div class="n"><b>Oricare dintre ele</b><small>șoferul le încearcă pe toate, primul cu masă liberă câștigă</small></div></div>
     </div>
     <input class="inp" id="sug" placeholder="Sau un loc anume, ales de domnișoară..." maxlength="80">
 
@@ -301,7 +300,8 @@
     c.classList.add("on"); hour = c.dataset.h; buzz(10);
   }));
   const sug = document.getElementById("sug");
-  sug.addEventListener("change", () => { if (sug.value.trim()) log("a scris o sugestie", sug.value.trim()); });
+  sug.addEventListener("input", () => { if (sug.value.trim()) yes.disabled = false; });
+  sug.addEventListener("change", () => { if (sug.value.trim()) log("a scris un loc", sug.value.trim()); });
 
   /* Nu */
   const no = document.getElementById("no"), nohint = document.getElementById("nohint");
@@ -325,8 +325,8 @@
   yes.addEventListener("click", () => {
     buzz([40, 60, 80]); no.style.display = "none";
     const s = sug.value.trim();
-    log("A SPUS DA", place + " · " + hour + (s ? " · sugestie: " + s : ""));
-    document.getElementById("tplace").textContent = "🍝 " + place;
+    log("A SPUS DA", (place || "locul ei") + " · " + hour + (s ? " · locul ei: " + s : ""));
+    document.getElementById("tplace").textContent = "🍝 " + (place || s);
     document.getElementById("thour").textContent = hour;
     go("a3", "gold"); confetti(); setTimeout(confetti, 600);
     for (let i = 0; i < 10; i++) setTimeout(() => firework(rnd(40, W - 40), rnd(80, H * .5)), 400 + i * 260);
