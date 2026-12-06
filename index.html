@@ -123,8 +123,6 @@
 
     <div class="steps">
       <div class="step"><span class="e">🏎️</span><div><b>Domnișoara a venit cu un Ferrari.</b><small>Roșu. FXX K. Omul care conduce sabotorul a primit o mașină de curse. Încă nu și-a revenit.</small></div></div>
-      <div class="step"><span class="e">🎲</span><div><b>Ne-am jucat un joculeț.</b><small>Nu se mai știe exact cine a câștigat. Șoferul susține că el. Domnișoara știe adevărul.</small></div></div>
-      <div class="step"><span class="e">🔄</span><div><b>Giratorii. Multe.</b><small>Toate perfecte, susține șoferul. Pasagera a fost cea mai bună companie din București.</small></div></div>
       <div class="step gold"><span class="e">✨</span><div><b>Ea e fenomenală.</b><small>Asta nu e o părere. E o constatare.</small></div></div>
     </div>
     <button class="btn fade" id="to2">Și azi? →</button>
@@ -257,7 +255,7 @@
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
       cnt.textContent = Math.round(897 * e);
       if (k < 1) requestAnimationFrame(tick);
-      else { steps.forEach((s, i) => setTimeout(() => { s.classList.add("in"); if (i === 3) { burst("✨", s, 10); document.getElementById("to2").classList.add("in"); } }, 300 + i * 420)); }
+      else { steps.forEach((s, i) => setTimeout(() => { s.classList.add("in"); if (i === 1) { burst("✨", s, 10); document.getElementById("to2").classList.add("in"); } }, 300 + i * 420)); }
     })(t0);
   }, 1200);
   document.getElementById("lego").addEventListener("click", function () {
